@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MessageFlow - Connect & Chat</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --info: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-link {
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+        
+        /* Page Styles */
+        .page {
+            display: none;
+            min-height: calc(100vh - 70px);
+            padding: 40px 0;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .card-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .card-title {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .card-subtitle {
+            color: var(--gray);
+            font-size: 1rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        
+        .form-text {
+            display: block;
+            margin-top: 5px;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+        
+        .alert {
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert-danger {
+            background-color: rgba(247, 37, 133, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(247, 37, 133, 0.2);
+        }
+        
+        .alert-success {
+            background-color: rgba(76, 201, 240, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(76, 201, 240, 0.2);
+        }
+        
+        /* Messaging Page Styles */
+        .messaging-container {
+            display: flex;
+            height: calc(100vh - 70px);
+        }
+        
+        .sidebar {
+            width: 300px;
+            background-color: white;
+            border-right: 1px solid #eee;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            padding: 15px 20px;
+            background-color: white;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chat-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            max-width: 70%;
+            padding: 12px 15px;
+            border-radius: 18px;
+            position: relative;
+        }
+        
+        .message.own {
+            margin-left: auto;
+            background-color: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message.other {
+            background-color: white;
+            border: 1px solid #eee;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+        }
+        
+        .message-sender {
+            font-weight: 600;
+        }
+        
+        .message-time {
+            opacity: 0.7;
+        }
+        
+        .message-content {
+            word-wrap: break-word;
+        }
+        
+        .chat-input {
+            padding: 15px 20px;
+            background-color: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 24px;
+            font-size: 1rem;
+            resize: none;
+        }
+        
+        .message-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .color-picker {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .color-option {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .color-option.active {
+            border-color: var(--dark);
+        }
+        
+        /* Profile Page Styles */
+        .profile-container {
+            display: flex;
+            gap: 30px;
+        }
+        
+        .profile-sidebar {
+            width: 250px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        
+        .profile-content {
+            flex: 1;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 20px;
+        }
+        
+        .profile-name {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .profile-email {
+            text-align: center;
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+        
+        .profile-menu {
+            list-style: none;
+        }
+        
+        .profile-menu-item {
+            padding: 12px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 5px;
+        }
+        
+        .profile-menu-item.active {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+            font-weight: 500;
+        }
+        
+        .profile-menu-item:hover:not(.active) {
+            background-color: #f5f5f5;
+        }
+        
+        /* Home Page Styles */
+        .hero {
+            text-align: center;
+            padding: 60px 0;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 8px;
+            margin-bottom: 40px;
+        }
+        
+        .hero-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto 30px;
+            opacity: 0.9;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .feature-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        
+        .feature-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .messaging-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: 200px;
+            }
+            
+            .profile-container {
+                flex-direction: column;
+            }
+            
+            .profile-sidebar {
+                width: 100%;
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="#" class="logo">MessageFlow</a>
+                <div class="nav-links" id="navLinks">
+                    <!-- Navigation links will be populated by JavaScript -->
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Home Page -->
+    <section id="home-page" class="page active">
+        <div class="container">
+            <div class="hero">
+                <h1 class="hero-title">Connect with Friends & Family</h1>
+                <p class="hero-subtitle">A simple, secure messaging app that keeps you connected with the people who matter most.</p>
+                <button class="btn btn-primary" id="getStartedBtn">Get Started</button>
+            </div>
+            
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">💬</div>
+                    <h3 class="feature-title">Real-time Messaging</h3>
+                    <p>Send and receive messages instantly with our real-time chat interface.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3 class="feature-title">Colorful Messages</h3>
+                    <p>Express yourself with colorful messages that stand out in conversations.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3 class="feature-title">Secure & Private</h3>
+                    <p>Your conversations are secure and private with our encryption technology.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sign Up Page -->
+    <section id="signup-page" class="page">
+        <div class="container">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Create Account</h2>
+                    <p class="card-subtitle">Join MessageFlow today</p>
+                </div>
+                
+                <div class="alert alert-danger" id="signup-alert"></div>
+                
+                <form id="signup-form">
+                    <div class="form-group">
+                        <label for="signup-name" class="form-label">Full Name</label>
+                        <input type="text" id="signup-name" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="signup-email" class="form-label">Email Address</label>
+                        <input type="email" id="signup-email" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="signup-password" class="form-label">Password</label>
+                        <input type="password" id="signup-password" class="form-control" required>
+                        <small class="form-text">Must be at least 6 characters long</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="signup-confirm-password" class="form-label">Confirm Password</label>
+                        <input type="password" id="signup-confirm-password" class="form-control" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Sign Up</button>
+                </form>
+                
+                <p style="text-align: center; margin-top: 20px;">
+                    Already have an account? <a href="#" id="login-link">Log In</a>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Page -->
+    <section id="login-page" class="page">
+        <div class="container">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Welcome Back</h2>
+                    <p class="card-subtitle">Sign in to your account</p>
+                </div>
+                
+                <div class="alert alert-danger" id="login-alert"></div>
+                
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-email" class="form-label">Email Address</label>
+                        <input type="email" id="login-email" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="login-password" class="form-label">Password</label>
+                        <input type="password" id="login-password" class="form-control" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Log In</button>
+                </form>
+                
+                <p style="text-align: center; margin-top: 20px;">
+                    Don't have an account? <a href="#" id="signup-link">Sign Up</a>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Profile Page -->
+    <section id="profile-page" class="page">
+        <div class="container">
+            <div class="profile-container">
+                <div class="profile-sidebar">
+                    <div class="profile-avatar" id="profile-avatar">JD</div>
+                    <h3 class="profile-name" id="profile-name">John Doe</h3>
+                    <p class="profile-email" id="profile-email">john@example.com</p>
+                    
+                    <ul class="profile-menu">
+                        <li class="profile-menu-item active" data-tab="personal-info">Personal Information</li>
+                        <li class="profile-menu-item" data-tab="account-settings">Account Settings</li>
+                        <li class="profile-menu-item" data-tab="privacy">Privacy & Security</li>
+                    </ul>
+                </div>
+                
+                <div class="profile-content">
+                    <div class="profile-tab active" id="personal-info-tab">
+                        <h2 style="margin-bottom: 20px;">Personal Information</h2>
+                        <form id="profile-form">
+                            <div class="form-group">
+                                <label for="profile-fullname" class="form-label">Full Name</label>
+                                <input type="text" id="profile-fullname" class="form-control" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="profile-email" class="form-label">Email Address</label>
+                                <input type="email" id="profile-email" class="form-control" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="profile-phone" class="form-label">Phone Number</label>
+                                <input type="tel" id="profile-phone" class="form-control">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="profile-bio" class="form-label">Bio</label>
+                                <textarea id="profile-bio" class="form-control" rows="4"></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </form>
+                    </div>
+                    
+                    <div class="profile-tab" id="account-settings-tab">
+                        <h2 style="margin-bottom: 20px;">Account Settings</h2>
+                        <p>Account settings content goes here.</p>
+                    </div>
+                    
+                    <div class="profile-tab" id="privacy-tab">
+                        <h2 style="margin-bottom: 20px;">Privacy & Security</h2>
+                        <p>Privacy and security settings content goes here.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Messaging Page -->
+    <section id="messaging-page" class="page">
+        <div class="messaging-container">
+            <div class="sidebar">
+                <h3 style="margin-bottom: 15px;">Conversations</h3>
+                <div id="conversations-list">
+                    <!-- Conversations will be populated by JavaScript -->
+                </div>
+            </div>
+            
+            <div class="chat-area">
+                <div class="chat-header">
+                    <h3 class="chat-title" id="active-chat-title">General Chat</h3>
+                    <div>
+                        <button class="btn btn-outline" id="add-conversation-btn">New Conversation</button>
+                    </div>
+                </div>
+                
+                <div class="chat-messages" id="chat-messages">
+                    <!-- Messages will be populated by JavaScript -->
+                </div>
+                
+                <div class="chat-input">
+                    <div style="flex: 1;">
+                        <textarea class="message-input" id="message-input" placeholder="Type your message..." rows="1"></textarea>
+                        <div class="color-picker">
+                            <div class="color-option active" style="background-color: #4361ee;" data-color="#4361ee"></div>
+                            <div class="color-option" style="background-color: #f72585;" data-color="#f72585"></div>
+                            <div class="color-option" style="background-color: #4cc9f0;" data-color="#4cc9f0"></div>
+                            <div class="color-option" style="background-color: #f8961e;" data-color="#f8961e"></div>
+                            <div class="color-option" style="background-color: #7209b7;" data-color="#7209b7"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="send-message-btn">Send</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Application State
+        const appState = {
+            currentUser: null,
+            currentPage: 'home',
+            currentConversation: 'general',
+            messageColor: '#4361ee',
+            conversations: {
+                'general': {
+                    name: 'General Chat',
+                    messages: []
+                }
+            }
+        };
+
+        // DOM Elements
+        const pages = {
+            home: document.getElementById('home-page'),
+            signup: document.getElementById('signup-page'),
+            login: document.getElementById('login-page'),
+            profile: document.getElementById('profile-page'),
+            messaging: document.getElementById('messaging-page')
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            checkLoginStatus();
+        });
+
+        function initializeApp() {
+            // Load data from localStorage
+            const savedUsers = localStorage.getItem('messageFlowUsers');
+            const savedConversations = localStorage.getItem('messageFlowConversations');
+            const currentUser = localStorage.getItem('messageFlowCurrentUser');
+            
+            if (savedUsers) {
+                window.users = JSON.parse(savedUsers);
+            } else {
+                window.users = {};
+                // Add a demo user
+                window.users['demo@example.com'] = {
+                    name: 'Demo User',
+                    email: 'demo@example.com',
+                    password: 'demo123',
+                    phone: '',
+                    bio: ''
+                };
+                localStorage.setItem('messageFlowUsers', JSON.stringify(window.users));
+            }
+            
+            if (savedConversations) {
+                appState.conversations = JSON.parse(savedConversations);
+            } else {
+                // Add a demo message
+                appState.conversations.general.messages.push({
+                    id: Date.now(),
+                    sender: 'Demo User',
+                    content: 'Welcome to MessageFlow! Start chatting with your friends.',
+                    timestamp: new Date().toISOString(),
+                    color: '#4361ee'
+                });
+                localStorage.setItem('messageFlowConversations', JSON.stringify(appState.conversations));
+            }
+            
+            if (currentUser) {
+                appState.currentUser = JSON.parse(currentUser);
+                showPage('messaging');
+                updateNavigation();
+                loadConversations();
+                loadMessages();
+            }
+        }
+
+        function setupEventListeners() {
+            // Navigation
+            document.getElementById('getStartedBtn').addEventListener('click', function() {
+                showPage('signup');
+            });
+            
+            document.getElementById('login-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('login');
+            });
+            
+            document.getElementById('signup-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('signup');
+            });
+            
+            // Forms
+            document.getElementById('signup-form').addEventListener('submit', handleSignup);
+            document.getElementById('login-form').addEventListener('submit', handleLogin);
+            document.getElementById('profile-form').addEventListener('submit', handleProfileUpdate);
+            
+            // Messaging
+            document.getElementById('send-message-btn').addEventListener('click', sendMessage);
+            document.getElementById('message-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            // Color picker
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.color-option').forEach(opt => {
+                        opt.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    appState.messageColor = this.getAttribute('data-color');
+                });
+            });
+            
+            // Profile tabs
+            document.querySelectorAll('.profile-menu-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab') + '-tab';
+                    
+                    document.querySelectorAll('.profile-menu-item').forEach(i => {
+                        i.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    document.querySelectorAll('.profile-tab').forEach(tab => {
+                        tab.classList.remove('active');
+                    });
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // Add conversation
+            document.getElementById('add-conversation-btn').addEventListener('click', function() {
+                const conversationName = prompt('Enter conversation name:');
+                if (conversationName && conversationName.trim() !== '') {
+                    const id = 'conversation-' + Date.now();
+                    appState.conversations[id] = {
+                        name: conversationName,
+                        messages: []
+                    };
+                    localStorage.setItem('messageFlowConversations', JSON.stringify(appState.conversations));
+                    loadConversations();
+                }
+            });
+        }
+
+        function showPage(pageName) {
+            // Hide all pages
+            Object.values(pages).forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show the requested page
+            pages[pageName].classList.add('active');
+            appState.currentPage = pageName;
+            
+            // Update navigation
+            updateNavigation();
+            
+            // Load page-specific content
+            if (pageName === 'messaging') {
+                loadConversations();
+                loadMessages();
+            } else if (pageName === 'profile' && appState.currentUser) {
+                loadProfileData();
+            }
+        }
+
+        function updateNavigation() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.innerHTML = '';
+            
+            if (appState.currentUser) {
+                // User is logged in
+                navLinks.innerHTML = `
+                    <a href="#" class="nav-link" id="nav-messaging">Messages</a>
+                    <a href="#" class="nav-link" id="nav-profile">Profile</a>
+                    <a href="#" class="btn btn-outline" id="nav-logout">Log Out</a>
+                `;
+                
+                document.getElementById('nav-messaging').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showPage('messaging');
+                });
+                
+                document.getElementById('nav-profile').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showPage('profile');
+                });
+                
+                document.getElementById('nav-logout').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    handleLogout();
+                });
+            } else {
+                // User is not logged in
+                navLinks.innerHTML = `
+                    <a href="#" class="nav-link" id="nav-home">Home</a>
+                    <a href="#" class="nav-link" id="nav-login">Log In</a>
+                    <a href="#" class="btn btn-primary" id="nav-signup">Sign Up</a>
+                `;
+                
+                document.getElementById('nav-home').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showPage('home');
+                });
+                
+                document.getElementById('nav-login').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showPage('login');
+                });
+                
+                document.getElementById('nav-signup').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showPage('signup');
+                });
+            }
+        }
+
+        function checkLoginStatus() {
+            if (appState.currentUser) {
+                showPage('messaging');
+            } else {
+                showPage('home');
+            }
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const confirmPassword = document.getElementById('signup-confirm-password').value;
+            
+            const alert = document.getElementById('signup-alert');
+            
+            // Validation
+            if (password !== confirmPassword) {
+                showAlert(alert, 'Passwords do not match');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showAlert(alert, 'Password must be at least 6 characters long');
+                return;
+            }
+            
+            if (window.users[email]) {
+                showAlert(alert, 'An account with this email already exists');
+                return;
+            }
+            
+            // Create user
+            window.users[email] = {
+                name: name,
+                email: email,
+                password: password,
+                phone: '',
+                bio: ''
+            };
+            
+            localStorage.setItem('messageFlowUsers', JSON.stringify(window.users));
+            
+            // Auto-login
+            appState.currentUser = { name, email };
+            localStorage.setItem('messageFlowCurrentUser', JSON.stringify(appState.currentUser));
+            
+            showPage('messaging');
+            updateNavigation();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            const alert = document.getElementById('login-alert');
+            
+            // Validation
+            if (!window.users[email]) {
+                showAlert(alert, 'No account found with this email');
+                return;
+            }
+            
+            if (window.users[email].password !== password) {
+                showAlert(alert, 'Incorrect password');
+                return;
+            }
+            
+            // Login successful
+            appState.currentUser = {
+                name: window.users[email].name,
+                email: email
+            };
+            
+            localStorage.setItem('messageFlowCurrentUser', JSON.stringify(appState.currentUser));
+            
+            showPage('messaging');
+            updateNavigation();
+        }
+
+        function handleLogout() {
+            appState.currentUser = null;
+            localStorage.removeItem('messageFlowCurrentUser');
+            showPage('home');
+            updateNavigation();
+        }
+
+        function handleProfileUpdate(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('profile-fullname').value;
+            const email = document.getElementById('profile-email').value;
+            const phone = document.getElementById('profile-phone').value;
+            const bio = document.getElementById('profile-bio').value;
+            
+            // Update user data
+            if (window.users[appState.currentUser.email]) {
+                const user = window.users[appState.currentUser.email];
+                user.name = name;
+                user.phone = phone;
+                user.bio = bio;
+                
+                // If email changed, create new entry and delete old one
+                if (email !== appState.currentUser.email) {
+                    window.users[email] = user;
+                    delete window.users[appState.currentUser.email];
+                    appState.currentUser.email = email;
+                }
+                
+                localStorage.setItem('messageFlowUsers', JSON.stringify(window.users));
+                localStorage.setItem('messageFlowCurrentUser', JSON.stringify(appState.currentUser));
+                
+                // Update UI
+                document.getElementById('profile-name').textContent = name;
+                document.getElementById('profile-email').textContent = email;
+                document.getElementById('profile-avatar').textContent = getInitials(name);
+                
+                alert('Profile updated successfully!');
+            }
+        }
+
+        function loadProfileData() {
+            if (appState.currentUser && window.users[appState.currentUser.email]) {
+                const user = window.users[appState.currentUser.email];
+                
+                document.getElementById('profile-fullname').value = user.name;
+                document.getElementById('profile-email').value = user.email;
+                document.getElementById('profile-phone').value = user.phone || '';
+                document.getElementById('profile-bio').value = user.bio || '';
+                
+                document.getElementById('profile-name').textContent = user.name;
+                document.getElementById('profile-email').textContent = user.email;
+                document.getElementById('profile-avatar').textContent = getInitials(user.name);
+            }
+        }
+
+        function loadConversations() {
+            const conversationsList = document.getElementById('conversations-list');
+            conversationsList.innerHTML = '';
+            
+            Object.keys(appState.conversations).forEach(conversationId => {
+                const conversation = appState.conversations[conversationId];
+                const conversationElement = document.createElement('div');
+                conversationElement.className = 'conversation-item';
+                conversationElement.style.padding = '10px';
+                conversationElement.style.borderBottom = '1px solid #eee';
+                conversationElement.style.cursor = 'pointer';
+                
+                if (conversationId === appState.currentConversation) {
+                    conversationElement.style.backgroundColor = 'rgba(67, 97, 238, 0.1)';
+                }
+                
+                conversationElement.innerHTML = `
+                    <div style="font-weight: 500;">${conversation.name}</div>
+                    <div style="font-size: 0.8rem; color: #6c757d;">
+                        ${conversation.messages.length > 0 ? 
+                          formatMessageTime(conversation.messages[conversation.messages.length - 1].timestamp) : 
+                          'No messages'}
+                    </div>
+                `;
+                
+                conversationElement.addEventListener('click', function() {
+                    appState.currentConversation = conversationId;
+                    document.getElementById('active-chat-title').textContent = conversation.name;
+                    loadMessages();
+                    loadConversations(); // Re-render to update active state
+                });
+                
+                conversationsList.appendChild(conversationElement);
+            });
+        }
+
+        function loadMessages() {
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML = '';
+            
+            const conversation = appState.conversations[appState.currentConversation];
+            if (!conversation) return;
+            
+            conversation.messages.forEach(message => {
+                const messageElement = document.createElement('div');
+                messageElement.className = `message ${message.sender === appState.currentUser.name ? 'own' : 'other'}`;
+                messageElement.style.backgroundColor = message.sender === appState.currentUser.name ? message.color : '';
+                
+                messageElement.innerHTML = `
+                    <div class="message-header">
+                        <span class="message-sender">${message.sender}</span>
+                        <span class="message-time">${formatMessageTime(message.timestamp)}</span>
+                    </div>
+                    <div class="message-content">${message.content}</div>
+                `;
+                
+                chatMessages.appendChild(messageElement);
+            });
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendMessage() {
+            const messageInput = document.getElementById('message-input');
+            const content = messageInput.value.trim();
+            
+            if (content === '') return;
+            
+            const message = {
+                id: Date.now(),
+                sender: appState.currentUser.name,
+                content: content,
+                timestamp: new Date().toISOString(),
+                color: appState.messageColor
+            };
+            
+            // Add message to current conversation
+            appState.conversations[appState.currentConversation].messages.push(message);
+            localStorage.setItem('messageFlowConversations', JSON.stringify(appState.conversations));
+            
+            // Clear input and reload messages
+            messageInput.value = '';
+            loadMessages();
+            loadConversations();
+        }
+
+        function showAlert(alertElement, message) {
+            alertElement.textContent = message;
+            alertElement.style.display = 'block';
+            
+            setTimeout(() => {
+                alertElement.style.display = 'none';
+            }, 5000);
+        }
+
+        function getInitials(name) {
+            return name.split(' ').map(part => part[0]).join('').toUpperCase();
+        }
+
+        function formatMessageTime(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+    </script>
+</body>
+</html>
